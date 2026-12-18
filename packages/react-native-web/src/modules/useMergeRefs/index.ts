@@ -11,11 +11,22 @@ import type { Nullable } from '../../types';
 import mergeRefs from '../mergeRefs';
 
 export default function useMergeRefs<T = HTMLElement>(
-  ...args: ReadonlyArray<Nullable<Ref<T>>>
-): (node: T | null) => () => void {
-  return useMemo(
-    () => mergeRefs(...args),
-    // oxlint-disable-next-line
-    args
-  );
+  ...refs: ReadonlyArray<Nullable<Ref<T>>>
+): Ref<T> {
+  return useMemo(() => {
+    let singleRef: Ref<T> = null;
+
+    for (const ref of refs) {
+      if (ref != null) {
+        if (singleRef != null) {
+          return mergeRefs(...refs);
+        }
+
+        singleRef = ref;
+      }
+    }
+
+    return singleRef;
+    // oxlint-disable-next-line react/exhaustive-deps, react/use-memo
+  }, refs);
 }
