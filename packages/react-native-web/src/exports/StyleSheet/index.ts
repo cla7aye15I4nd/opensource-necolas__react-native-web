@@ -132,6 +132,19 @@ function compose<T, U>(style1: T, style2: U): [T, U] {
   return [style1, style2];
 }
 
+function mergeStyles(
+  result: Record<string, unknown>,
+  styles: ReadonlyArray<unknown>
+) {
+  for (const style of styles) {
+    if (Array.isArray(style)) {
+      mergeStyles(result, style);
+    } else if (style != null && typeof style === 'object') {
+      Object.assign(result, style);
+    }
+  }
+}
+
 /**
  * flatten
  */
@@ -144,14 +157,8 @@ function flatten(
 function flatten(
   ...styles: ReadonlyArray<unknown>
 ): Readonly<Record<string, unknown>> {
-  const flatArray = styles.flat(Infinity);
   const result: Record<string, unknown> = {};
-  for (let i = 0; i < flatArray.length; i++) {
-    const style = flatArray[i];
-    if (style != null && typeof style === 'object') {
-      Object.assign(result, style);
-    }
-  }
+  mergeStyles(result, styles);
 
   // firstThatWorks values resolve to their first value
   for (const key in result) {

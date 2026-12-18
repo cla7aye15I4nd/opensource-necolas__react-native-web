@@ -45,28 +45,7 @@ const View = (
     ref?: Ref<HTMLElement & PlatformMethods>;
   }
 ): ReactNode => {
-  const {
-    hrefAttrs,
-    onLayout,
-    onMoveShouldSetResponder,
-    onMoveShouldSetResponderCapture,
-    onResponderEnd,
-    onResponderGrant,
-    onResponderMove,
-    onResponderReject,
-    onResponderRelease,
-    onResponderStart,
-    onResponderTerminate,
-    onResponderTerminationRequest,
-    onScrollShouldSetResponder,
-    onScrollShouldSetResponderCapture,
-    onSelectionChangeShouldSetResponder,
-    onSelectionChangeShouldSetResponderCapture,
-    onStartShouldSetResponder,
-    onStartShouldSetResponderCapture,
-    ref,
-    unstable_type
-  } = props;
+  const { hrefAttrs, onLayout, ref, unstable_type } = props;
 
   if (process.env.NODE_ENV !== 'production') {
     Children.toArray(props.children).forEach((item) => {
@@ -85,25 +64,7 @@ const View = (
   const component = props.href != null ? 'a' : 'div';
 
   useElementLayout(hostRef, onLayout);
-
-  useResponderEvents(hostRef, {
-    onMoveShouldSetResponder,
-    onMoveShouldSetResponderCapture,
-    onResponderEnd,
-    onResponderGrant,
-    onResponderMove,
-    onResponderReject,
-    onResponderRelease,
-    onResponderStart,
-    onResponderTerminate,
-    onResponderTerminationRequest,
-    onScrollShouldSetResponder,
-    onScrollShouldSetResponderCapture,
-    onSelectionChangeShouldSetResponder,
-    onSelectionChangeShouldSetResponderCapture,
-    onStartShouldSetResponder,
-    onStartShouldSetResponderCapture
-  });
+  useResponderEvents(hostRef, props);
 
   const langDirection =
     props.lang != null ? getLocaleDirection(props.lang) : null;

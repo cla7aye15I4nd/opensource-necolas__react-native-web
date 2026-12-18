@@ -16,6 +16,6 @@ export default function useMergeRefs<T = HTMLElement>(
   return useMemo(
     () => mergeRefs(...args),
     // oxlint-disable-next-line
-    [...args]
+    args
   );
 }

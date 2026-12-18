@@ -25,28 +25,11 @@ import type { ResponderNode } from './utils';
 const emptyObject: ResponderConfig = {};
 let idCounter = 0;
 
-function useStable<T>(getInitialValue: () => T): T {
-  const ref = useRef<T>(null);
-  ref.current ??= getInitialValue();
-  return ref.current;
-}
-
 export default function useResponderEvents(
   hostRef: { readonly current: Nullable<ResponderNode> },
   config: ResponderConfig = emptyObject
 ) {
-  const id = useStable(() => idCounter++);
-  const isAttachedRef = useRef(false);
-
-  // This is a separate effects so it doesn't run when the config changes.
-  // On initial mount, attach global listeners if needed.
-  // On unmount, remove node potentially attached to the Responder System.
-  useEffect(() => {
-    ResponderSystem.attachListeners();
-    return () => {
-      ResponderSystem.removeNode(id);
-    };
-  }, [id]);
+  const idRef = useRef<number | null>(null);
 
   const {
     onMoveShouldSetResponder,
@@ -71,21 +54,29 @@ export default function useResponderEvents(
 
   const responderConfig = requiresResponderSystem ? config : null;
 
-  // Register and unregister with the Responder System as necessary
+  // Track pointer starts even if a move handler is added mid-gesture.
   useEffect(() => {
-    const node = hostRef.current;
+    ResponderSystem.attachListeners();
+    return () => {
+      if (idRef.current != null) {
+        ResponderSystem.removeNode(idRef.current);
+        idRef.current = null;
+      }
+    };
+  }, []);
 
+  // Keep the registration alive across callback changes during a gesture.
+  useEffect(() => {
     if (responderConfig != null) {
-      ResponderSystem.addNode(id, node, responderConfig);
-      isAttachedRef.current = true;
-    } else if (isAttachedRef.current) {
-      ResponderSystem.removeNode(id);
-      isAttachedRef.current = false;
+      idRef.current ??= idCounter++;
+      ResponderSystem.addNode(idRef.current, hostRef.current, responderConfig);
+    } else if (idRef.current != null) {
+      ResponderSystem.removeNode(idRef.current);
+      idRef.current = null;
     }
-  }, [responderConfig, hostRef, id]);
+  }, [responderConfig, hostRef]);
 
   useDebugValue({
     isResponder: hostRef.current === ResponderSystem.getResponderNode()
   });
-  useDebugValue(config);
 }
