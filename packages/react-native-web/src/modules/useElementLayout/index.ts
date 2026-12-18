@@ -5,11 +5,10 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import UIManager from '../../exports/UIManager';
 import type { LayoutEvent, Nullable } from '../../types';
-import canUseDOM from '../canUseDom';
 
 const DOM_LAYOUT_HANDLER_NAME = '__reactLayoutHandler';
 
@@ -19,72 +18,72 @@ type LayoutHandlerNode = HTMLElement & {
 
 let resizeObserver: Nullable<ResizeObserver> = null;
 
-function getResizeObserver(): Nullable<ResizeObserver> {
-  if (canUseDOM && typeof window.ResizeObserver !== 'undefined') {
-    if (resizeObserver == null) {
-      resizeObserver = new window.ResizeObserver((entries) => {
-        entries.forEach((entry) => {
-          const node = entry.target as LayoutHandlerNode;
-          const onLayout = node[DOM_LAYOUT_HANDLER_NAME];
+function resizeObserverCallback(entries: Array<ResizeObserverEntry>) {
+  for (const entry of entries) {
+    const node = entry.target as LayoutHandlerNode;
+    const onLayout = node[DOM_LAYOUT_HANDLER_NAME];
 
-          if (typeof onLayout === 'function') {
-            // We still need to measure the view because browsers don't yet provide
-            // border-box dimensions in the entry
-            UIManager.measure(node, (x, y, width, height) => {
-              const event: LayoutEvent = {
-                nativeEvent: { layout: { x, y, width, height } },
-                timeStamp: Date.now()
-              };
-              Object.defineProperty(event.nativeEvent, 'target', {
-                enumerable: true,
-                get: () => entry.target
-              });
-              onLayout(event);
-            });
-          }
-        });
-      });
+    if (typeof onLayout !== 'function') {
+      continue;
     }
-  }
 
-  return resizeObserver;
+    // We still need to measure the view because browsers don't yet provide
+    // border-box dimensions in the entry
+    UIManager.measure(node, (x, y, width, height) => {
+      const event: LayoutEvent = {
+        nativeEvent: { layout: { x, y, width, height } },
+        timeStamp: Date.now()
+      };
+      Object.defineProperty(event.nativeEvent, 'target', {
+        enumerable: true,
+        get: () => entry.target
+      });
+      onLayout(event);
+    });
+  }
+}
+
+function unobserveNode(node: LayoutHandlerNode) {
+  resizeObserver?.unobserve(node);
+  node[DOM_LAYOUT_HANDLER_NAME] = undefined;
 }
 
 export default function useElementLayout(
   ref: { readonly current: Nullable<LayoutHandlerNode> },
-  elementType: string,
   onLayout: ((e: LayoutEvent) => void) | undefined
 ) {
-  const observer = getResizeObserver();
+  const observedNodeRef = useRef<Nullable<LayoutHandlerNode>>(null);
 
+  // Runs after each commit, since a new host node does not change any
+  // dependency (for example when 'role' changes the tag name)
   useLayoutEffect(() => {
-    const node = ref.current;
+    const node = onLayout != null ? ref.current : null;
+    const observedNode = observedNodeRef.current;
 
-    if (
-      node != null &&
-      (onLayout != null || node[DOM_LAYOUT_HANDLER_NAME] != null)
-    ) {
+    if (node != null) {
       node[DOM_LAYOUT_HANDLER_NAME] = onLayout;
     }
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  }, [ref, elementType, onLayout]);
 
-  // Observing is done in a separate effect to avoid this effect running
-  // when 'onLayout' changes.
-  useLayoutEffect(() => {
-    const node = ref.current;
-
-    if (
-      node != null &&
-      observer != null &&
-      typeof node[DOM_LAYOUT_HANDLER_NAME] === 'function'
-    ) {
-      observer.observe(node);
-
-      return () => {
-        observer.unobserve(node);
-      };
+    if (node !== observedNode) {
+      if (observedNode != null) {
+        unobserveNode(observedNode);
+      }
+      if (node != null && typeof window.ResizeObserver !== 'undefined') {
+        resizeObserver ??= new window.ResizeObserver(resizeObserverCallback);
+        resizeObserver.observe(node);
+      }
+      observedNodeRef.current = node;
     }
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
-  }, [ref, elementType, observer]);
+  });
+
+  useLayoutEffect(() => {
+    return () => {
+      const observedNode = observedNodeRef.current;
+
+      if (observedNode != null) {
+        unobserveNode(observedNode);
+        observedNodeRef.current = null;
+      }
+    };
+  }, []);
 }
