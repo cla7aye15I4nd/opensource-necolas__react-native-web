@@ -19,7 +19,7 @@ import { cloneElement, isValidElement } from 'react';
 
 import RefreshControl from '../../../exports/RefreshControl';
 import ScrollView from '../../../exports/ScrollView';
-import type { ScrollEvent as ScrollViewScrollEvent } from '../../../exports/ScrollView/ScrollViewBase';
+import type { ScrollEvent as ScrollViewScrollEvent } from '../../../exports/ScrollView';
 import StyleSheet from '../../../exports/StyleSheet';
 import View, { type ViewProps } from '../../../exports/View';
 import type { LayoutEvent, Nullable } from '../../../types';
@@ -1219,11 +1219,10 @@ class VirtualizedList extends StateSafePureComponent<Props, State> {
       </VirtualizedListContextProvider>
     );
     let ret: ReactNode = innerRet;
-    /* https://github.com/react/react-native-web/issues/2239: Re-enable when ScrollView.Context.Consumer is available.
     if (process.env.NODE_ENV !== 'production') {
       ret = (
         <ScrollView.Context.Consumer>
-          {scrollContext => {
+          {(scrollContext) => {
             if (
               scrollContext != null &&
               !scrollContext.horizontal ===
@@ -1232,11 +1231,10 @@ class VirtualizedList extends StateSafePureComponent<Props, State> {
               this.context == null &&
               this.props.scrollEnabled !== false
             ) {
-              // TODO (T46547044): use React.warn once 16.9 is sync'd: https://github.com/facebook/react/pull/15170
               console.error(
                 'VirtualizedLists should never be nested inside plain ScrollViews with the same ' +
                   'orientation because it can break windowing and other functionality - use another ' +
-                  'VirtualizedList-backed container instead.',
+                  'VirtualizedList-backed container instead.'
               );
               this._hasWarned.nesting = true;
             }
@@ -1244,7 +1242,7 @@ class VirtualizedList extends StateSafePureComponent<Props, State> {
           }}
         </ScrollView.Context.Consumer>
       );
-    }*/
+    }
     if (this.props.debug) {
       return (
         <View style={styles.debug}>
