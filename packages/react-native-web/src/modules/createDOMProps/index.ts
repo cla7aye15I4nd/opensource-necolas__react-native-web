@@ -249,7 +249,7 @@ const createDOMProps = (
   }
 
   let [className, inlineStyle] = StyleSheet.resolve(
-    [style, pointerEvents && pointerEventsStyles[pointerEvents]],
+    pointerEvents != null ? [style, pointerEventsStyles[pointerEvents]] : style,
     options
   );
 
