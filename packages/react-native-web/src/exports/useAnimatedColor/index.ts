@@ -11,12 +11,10 @@
 
 import { useRef } from 'react';
 
-import type AnimatedColor from '../../vendor/react-native/Animated/nodes/AnimatedColor';
-import type {
-  AnimatedColorConfig,
-  InputValue
+import AnimatedColor, {
+  type AnimatedColorConfig,
+  type InputValue
 } from '../../vendor/react-native/Animated/nodes/AnimatedColor';
-import Animated from '../Animated';
 
 export default function useAnimatedColor(
   inputValue?: InputValue,
@@ -24,7 +22,7 @@ export default function useAnimatedColor(
 ): AnimatedColor {
   const ref = useRef<AnimatedColor>(null);
   if (ref.current == null) {
-    ref.current = new Animated.Color(inputValue, config);
+    ref.current = new AnimatedColor(inputValue, config);
   }
   return ref.current;
 }

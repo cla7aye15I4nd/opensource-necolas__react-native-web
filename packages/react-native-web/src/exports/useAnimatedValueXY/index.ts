@@ -12,8 +12,7 @@
 import { useRef } from 'react';
 
 import type { AnimatedValueConfig } from '../../vendor/react-native/Animated/nodes/AnimatedValue';
-import type AnimatedValueXY from '../../vendor/react-native/Animated/nodes/AnimatedValueXY';
-import Animated from '../Animated';
+import AnimatedValueXY from '../../vendor/react-native/Animated/nodes/AnimatedValueXY';
 
 export default function useAnimatedValueXY(
   initialValue: {
@@ -25,7 +24,7 @@ export default function useAnimatedValueXY(
 ): AnimatedValueXY {
   const ref = useRef<AnimatedValueXY>(null);
   if (ref.current == null) {
-    ref.current = new Animated.ValueXY(initialValue);
+    ref.current = new AnimatedValueXY(initialValue);
   }
   return ref.current;
 }
