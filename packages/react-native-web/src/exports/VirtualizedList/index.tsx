@@ -22,7 +22,6 @@ import {
 
 import Batchinator from '../../modules/Batchinator';
 import clamp from '../../modules/clamp';
-import type { ScrollEvent } from '../../modules/CoreEventTypes';
 import ViewabilityHelper, {
   type ViewToken
 } from '../../modules/ViewabilityHelper';
@@ -31,6 +30,7 @@ import {
   keyExtractor as defaultKeyExtractor
 } from '../../modules/VirtualizeUtils';
 import type { LayoutEvent, Nullable } from '../../types';
+import type { ScrollEvent } from '../../types/events';
 import RefreshControl from '../RefreshControl';
 import ScrollView, {
   type ScrollEvent as ScrollViewScrollEvent

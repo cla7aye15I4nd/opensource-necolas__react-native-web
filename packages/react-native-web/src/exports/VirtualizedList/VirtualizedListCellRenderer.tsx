@@ -14,8 +14,8 @@ import {
   type ReactNode
 } from 'react';
 
-import type { FocusEvent } from '../../modules/CoreEventTypes';
 import type { LayoutEvent, Nullable } from '../../types';
+import type { FocusEvent } from '../../types/events';
 import StyleSheet from '../StyleSheet';
 import View, { type ViewProps } from '../View';
 import { VirtualizedListCellContextProvider } from './VirtualizedListContext';

@@ -7,10 +7,10 @@
 
 import type { MouseEvent } from 'react';
 
-import type { PressEvent } from '../../modules/CoreEventTypes';
 import InteractionManager from '../../modules/InteractionManager';
 import TouchHistoryMath from '../../modules/TouchHistoryMath';
 import type { Nullable } from '../../types';
+import type { PressEvent } from '../../types/events';
 
 const currentCentroidXOfTouchesChangedAfter =
   TouchHistoryMath.currentCentroidXOfTouchesChangedAfter;

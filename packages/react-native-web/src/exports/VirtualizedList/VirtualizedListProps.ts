@@ -12,13 +12,13 @@ import type {
   ReactNode
 } from 'react';
 
-import type { FocusEvent } from '../../modules/CoreEventTypes';
 import type {
   ViewabilityConfig,
   ViewabilityConfigCallbackPair,
   ViewToken
 } from '../../modules/ViewabilityHelper';
 import type { LayoutEvent, Nullable } from '../../types';
+import type { FocusEvent } from '../../types/events';
 import type { Props as ScrollViewProps } from '../ScrollView';
 import type { ViewProps } from '../View';
 
