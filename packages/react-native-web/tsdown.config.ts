@@ -43,15 +43,17 @@ export default defineConfig({
 
   logLevel: 'warn',
 
-  // Remove the globals.d.ts reference that the bundled react-native types add
-  async onSuccess({ outDir }) {
-    const files = glob('**/*.d.ts', { cwd: outDir });
-    const regExp = getReferencePathRegExp('globals.d.ts');
+  hooks: {
+    // Remove the globals.d.ts reference that the bundled react-native types add
+    'build:done': async ({ options: { outDir } }) => {
+      const files = glob('**/*.d.ts', { cwd: outDir });
+      const regExp = getReferencePathRegExp('globals.d.ts');
 
-    for await (const file of files) {
-      const filePath = join(outDir, file);
-      const content = await readFile(filePath, 'utf-8');
-      await writeFile(filePath, content.replace(regExp, ''));
+      for await (const file of files) {
+        const filePath = join(outDir, file);
+        const content = await readFile(filePath, 'utf-8');
+        await writeFile(filePath, content.replace(regExp, ''));
+      }
     }
   }
 });
