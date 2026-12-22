@@ -33,10 +33,10 @@
     "lint-staged": "^17.7.0",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
-    "oxlint-tsgolint": "7.0.2009",
+    "oxlint-tsgolint": "7.1.2000",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "^5.1.2"
   },
   "lint-staged": {
@@ -48,5 +48,5 @@
       "oxlint --fix --no-error-on-unmatched-pattern"
     ]
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.30.1"
 }
