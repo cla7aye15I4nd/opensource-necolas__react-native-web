@@ -130,5 +130,23 @@ export default defineConfig({
     //     allowString: true
     //   }
     // ]
-  }
+  },
+  overrides: [
+    {
+      files: ['packages/react-native-web/src/**/*.{ts,tsx}'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                allowTypeImports: true,
+                regex: '^react-native(/|$)'
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
 });
