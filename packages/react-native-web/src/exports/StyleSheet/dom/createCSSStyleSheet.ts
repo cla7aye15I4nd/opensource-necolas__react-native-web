@@ -26,7 +26,7 @@ export default function createCSSStyleSheet(
         root.insertBefore(element, root.firstChild);
       } else {
         const head = root.head;
-        if (head) {
+        if (head != null) {
           head.insertBefore(element, head.firstChild);
         }
       }

@@ -30,7 +30,7 @@ class Clipboard {
     let success = false;
     const body = document.body;
 
-    if (body) {
+    if (body != null) {
       // add the text to a hidden node
       const node = document.createElement('span');
       node.textContent = text;

@@ -63,7 +63,7 @@ class AnimatedWithChildren extends AnimatedNode {
     super.__callListeners(value);
     if (!this.__isNative) {
       for (const child of this._children) {
-        if (child.__getValue) {
+        if (child.__getValue != null) {
           child.__callListeners(child.__getValue());
         }
       }

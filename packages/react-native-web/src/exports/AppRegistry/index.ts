@@ -148,7 +148,7 @@ export default class AppRegistry {
     }
 
     invariant(
-      runnables[appKey] && runnables[appKey].run,
+      runnables[appKey] && runnables[appKey].run != null,
       `Application "${appKey}" has not been registered. ` +
         'This is either due to an import error during initialization or failure to call AppRegistry.registerComponent.'
     );

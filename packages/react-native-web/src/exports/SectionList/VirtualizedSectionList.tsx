@@ -603,19 +603,21 @@ function ItemWithSeparator<SectionT extends SectionBase<Item>>(
     section,
     separators
   });
-  const leadingSeparator = LeadingSeparatorComponent != null && (
-    <LeadingSeparatorComponent
-      highlighted={leadingSeparatorHiglighted}
-      {...leadingSeparatorProps}
-    />
-  );
-  const separator = SeparatorComponent != null && (
-    <SeparatorComponent
-      highlighted={separatorHighlighted}
-      {...separatorProps}
-    />
-  );
-  return leadingSeparator || separator ? (
+  const leadingSeparator =
+    LeadingSeparatorComponent != null ? (
+      <LeadingSeparatorComponent
+        highlighted={leadingSeparatorHiglighted}
+        {...leadingSeparatorProps}
+      />
+    ) : null;
+  const separator =
+    SeparatorComponent != null ? (
+      <SeparatorComponent
+        highlighted={separatorHighlighted}
+        {...separatorProps}
+      />
+    ) : null;
+  return leadingSeparator != null || separator != null ? (
     <View>
       {inverted === false ? leadingSeparator : separator}
       {element}

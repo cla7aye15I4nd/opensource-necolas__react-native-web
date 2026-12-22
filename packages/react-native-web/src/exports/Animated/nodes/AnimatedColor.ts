@@ -125,7 +125,7 @@ export default class AnimatedColor extends AnimatedWithChildren {
       this.b = new AnimatedValue(initColor.b);
       this.a = new AnimatedValue(initColor.a);
     }
-    if (this.nativeColor || (config && config.useNativeDriver)) {
+    if (this.nativeColor != null || (config && config.useNativeDriver)) {
       this.__makeNative();
     }
   }

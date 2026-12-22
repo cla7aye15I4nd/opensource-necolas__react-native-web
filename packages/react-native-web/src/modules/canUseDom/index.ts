@@ -5,8 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-const canUseDOM: boolean = !!(
-  typeof window !== 'undefined' && window.document?.createElement
-);
+const canUseDOM: boolean =
+  typeof window !== 'undefined' && window.document?.createElement != null;
 
 export default canUseDOM;

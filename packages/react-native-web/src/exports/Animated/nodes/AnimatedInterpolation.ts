@@ -37,7 +37,7 @@ function createInterpolation<OutputT extends number | string>(
 function createInterpolation(
   config: InterpolationConfigType<number> | InterpolationConfigType<string>
 ): ((input: number) => number) | ((input: number) => string) {
-  if (config.outputRange && typeof config.outputRange[0] === 'string') {
+  if (config.outputRange != null && typeof config.outputRange[0] === 'string') {
     return createInterpolationFromStringOutputRange(
       config as InterpolationConfigType<string>
     );

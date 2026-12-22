@@ -58,7 +58,7 @@ const measureLayout = (
     // A node at the root of a shadow tree is measured relative to its host
     (node as { getRootNode(): { host?: HTMLElement } })?.getRootNode().host;
 
-  if (node && relativeNode) {
+  if (node != null && relativeNode) {
     setTimeout(() => {
       if (node.isConnected && relativeNode.isConnected) {
         const rect = getRect(node);
@@ -109,7 +109,7 @@ const UIManager = {
     node: HTMLElement,
     callback: RN.MeasureInWindowOnSuccessCallback
   ): void {
-    if (node) {
+    if (node != null) {
       setTimeout(() => {
         const rect = getBoundingClientRect(node);
 

@@ -22,7 +22,7 @@ function ModalPortal(props: ModalPortalProps): ReactNode {
   if (canUseDOM && !elementRef.current) {
     const element = document.createElement('div');
 
-    if (element && document.body) {
+    if (element != null && document.body != null) {
       document.body.appendChild(element);
       elementRef.current = element;
     }
@@ -33,7 +33,7 @@ function ModalPortal(props: ModalPortalProps): ReactNode {
   useEffect(() => {
     const element = elementRef.current;
 
-    if (element != null && document.body) {
+    if (element != null && document.body != null) {
       if (element.parentNode !== document.body) {
         document.body.appendChild(element);
       }

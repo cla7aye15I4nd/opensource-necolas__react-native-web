@@ -63,7 +63,7 @@ export class ImageUriCache {
         | { lastUsedTimestamp: number; refCount: number }
         | undefined;
 
-      entries.forEach((entry, uri) => {
+      for (const [uri, entry] of entries) {
         if (
           (!leastRecentlyUsedEntry ||
             entry.lastUsedTimestamp <
@@ -73,7 +73,7 @@ export class ImageUriCache {
           leastRecentlyUsedKey = uri;
           leastRecentlyUsedEntry = entry;
         }
-      });
+      }
 
       if (leastRecentlyUsedKey) {
         entries.delete(leastRecentlyUsedKey);

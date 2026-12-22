@@ -142,7 +142,7 @@ const ModalFocusTrap = ({
             if (
               !hasFocused &&
               trapElementRef.current != null &&
-              document.activeElement
+              document.activeElement != null
             ) {
               UIManager.focus(trapElementRef.current);
             }

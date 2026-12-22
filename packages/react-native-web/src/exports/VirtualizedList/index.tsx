@@ -603,7 +603,7 @@ class VirtualizedList extends StateSafePureComponent<Props, State> {
     );
 
     invariant(
-      getItemCount,
+      getItemCount != null,
       'VirtualizedList: The "getItemCount" prop must be provided'
     );
 
@@ -971,7 +971,7 @@ class VirtualizedList extends StateSafePureComponent<Props, State> {
     newProps: Partial<SeparatorProps<unknown>>
   ) => {
     keys.forEach((key) => {
-      const ref = key != null && this._cellRefs[key];
+      const ref = key != null ? this._cellRefs[key] : null;
       if (ref) {
         ref.updateSeparatorProps(newProps);
       }
@@ -1006,7 +1006,7 @@ class VirtualizedList extends StateSafePureComponent<Props, State> {
     if (key === String(index)) {
       _usedIndexForKey = true;
       if (
-        (item as KeylessItem).type &&
+        (item as KeylessItem).type != null &&
         (item as KeylessItem).type.displayName
       ) {
         _keylessItemComponentName = (item as KeylessItem).type.displayName;
@@ -1777,7 +1777,7 @@ class VirtualizedList extends StateSafePureComponent<Props, State> {
       zoomScale
     };
     this._updateViewableItems(this.props, this.state.cellsAroundViewport);
-    if (!this.props) {
+    if (this.props == null) {
       return;
     }
     this._maybeCallOnEdgeReached();

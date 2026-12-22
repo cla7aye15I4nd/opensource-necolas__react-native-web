@@ -218,7 +218,7 @@ const createReactDOMStyle = (
   style: Readonly<Record<string, unknown>>,
   isInline?: boolean
 ): Style => {
-  if (!style) {
+  if (style == null) {
     return emptyObject;
   }
 

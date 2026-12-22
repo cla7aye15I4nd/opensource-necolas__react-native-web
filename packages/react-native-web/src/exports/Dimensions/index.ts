@@ -100,7 +100,10 @@ export default class Dimensions {
       shouldInit = false;
       update();
     }
-    invariant(dimensions[dimension], `No dimension set for key ${dimension}`);
+    invariant(
+      dimensions[dimension] != null,
+      `No dimension set for key ${dimension}`
+    );
     return dimensions[dimension];
   }
 

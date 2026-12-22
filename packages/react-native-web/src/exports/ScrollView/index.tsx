@@ -525,7 +525,7 @@ class ScrollView extends Component<ScrollViewProps> {
       ...rest
     } = this.props;
 
-    if (process.env.NODE_ENV !== 'production' && this.props.style) {
+    if (process.env.NODE_ENV !== 'production' && this.props.style != null) {
       const flatStyle = StyleSheet.flatten(this.props.style);
 
       const childLayoutProps = ['alignItems', 'justifyContent'].filter(

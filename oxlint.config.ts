@@ -96,17 +96,6 @@ export default defineConfig({
     'typescript/no-non-null-assertion': 'error',
     'typescript/no-wrapper-object-types': 'error',
 
-    // temporarily disabled
-    'typescript/consistent-return': 'off',
-    'typescript/no-base-to-string': 'off',
-    'typescript/no-extraneous-class': 'off',
-    'typescript/no-unnecessary-boolean-literal-compare': 'off',
-    'typescript/no-unsafe-type-assertion': 'off',
-    'typescript/unbound-method': 'off',
-
-    // 'typescript/explicit-function-return-type': 'error',
-    // 'typescript/explicit-module-boundary-types': 'error',
-
     'typescript/restrict-template-expressions': [
       'off',
       {
@@ -115,7 +104,7 @@ export default defineConfig({
         allowAny: false,
         allowRegExp: false
       }
-    ]
+    ],
 
     // 'typescript/strict-boolean-expressions': [
     //   'error',
@@ -129,7 +118,18 @@ export default defineConfig({
     //     allowNumber: true,
     //     allowString: true
     //   }
-    // ]
+    // ],
+
+    // temporarily disabled
+    'typescript/consistent-return': 'off',
+    'typescript/no-base-to-string': 'off',
+    'typescript/no-extraneous-class': 'off',
+    'typescript/no-unnecessary-boolean-literal-compare': 'off',
+    'typescript/no-unsafe-type-assertion': 'off',
+    'typescript/unbound-method': 'off'
+
+    // 'typescript/explicit-function-return-type': 'error',
+    // 'typescript/explicit-module-boundary-types': 'error',
   },
   overrides: [
     {

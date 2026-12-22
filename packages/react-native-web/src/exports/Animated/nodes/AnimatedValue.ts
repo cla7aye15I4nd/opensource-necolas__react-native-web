@@ -249,7 +249,7 @@ class AnimatedValue extends AnimatedWithChildren {
     this.stopTracking();
     this._tracking = tracking;
     // Make sure that the tracking animation starts executing
-    if (this._tracking) {
+    if (this._tracking != null) {
       this._tracking.update();
     }
   }

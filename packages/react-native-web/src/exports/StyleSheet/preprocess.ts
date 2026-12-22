@@ -347,7 +347,7 @@ export const preprocess = <T extends Readonly<Record<string, unknown>>>(
   originalStyle: T,
   options?: PreprocessOptions
 ): T => {
-  const style = originalStyle || emptyObject;
+  const style = originalStyle ?? emptyObject;
   const nextStyle: Record<string, unknown> = {};
 
   for (const originalProp in style) {

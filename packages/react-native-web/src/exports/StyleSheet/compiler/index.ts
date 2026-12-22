@@ -296,7 +296,7 @@ export function inline(
   originalStyle: Readonly<Record<string, unknown>>,
   isRTL?: boolean
 ): Record<string, unknown> {
-  const style = originalStyle || emptyObject;
+  const style = originalStyle ?? emptyObject;
   const frozenProps: Record<string, boolean> = {};
   const nextStyle: Record<string, unknown> = {};
 

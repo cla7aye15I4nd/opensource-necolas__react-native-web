@@ -46,7 +46,11 @@ export default function renderApplication<Props extends AppProps>(
   const { hydrate: shouldHydrate, initialProps, rootTag } = options;
   const renderFn = shouldHydrate ? hydrate : render;
 
-  invariant(rootTag, 'Expect to have a valid rootTag, instead got ', rootTag);
+  invariant(
+    rootTag != null,
+    'Expect to have a valid rootTag, instead got ',
+    rootTag
+  );
 
   return renderFn(
     <AppContainer
