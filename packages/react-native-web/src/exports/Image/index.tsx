@@ -268,8 +268,13 @@ const Image = (
     }
   }
 
+  const shouldHandleLayout =
+    typeof onLayout === 'function' ||
+    resizeMode === 'center' ||
+    resizeMode === 'repeat';
+
   function handleLayout(e: LayoutEvent) {
-    if (resizeMode === 'center' || resizeMode === 'repeat' || onLayout) {
+    if (shouldHandleLayout) {
       const { layout } = e.nativeEvent;
       onLayout?.(e);
       updateLayout(layout);
@@ -358,7 +363,7 @@ const Image = (
     <View
       {...rest}
       aria-label={ariaLabel}
-      onLayout={handleLayout}
+      onLayout={shouldHandleLayout ? handleLayout : undefined}
       pointerEvents={pointerEvents}
       style={[
         styles.root,
