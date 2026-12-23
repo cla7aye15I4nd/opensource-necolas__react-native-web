@@ -51,7 +51,8 @@ const cache = new Map<string, boolean>();
  */
 export function isLocaleRTL(locale: string): boolean {
   const cachedRTL = cache.get(locale);
-  if (cachedRTL) {
+
+  if (cachedRTL != null) {
     return cachedRTL;
   }
 
