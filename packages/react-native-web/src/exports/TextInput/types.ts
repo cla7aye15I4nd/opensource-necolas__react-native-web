@@ -8,9 +8,17 @@
 import type { KeyboardEvent, UIEvent } from 'react';
 import type * as RN from 'react-native';
 
-import type { ColorValue } from '../../types';
+import type { ColorValue, PlatformMethods } from '../../types';
 import type { TextStyle } from '../Text/types';
 import type { ViewProps } from '../View/types';
+
+export type TextInputElement = HTMLInputElement | HTMLTextAreaElement;
+
+export type TextInputNode = TextInputElement &
+  PlatformMethods & {
+    clear?: () => void;
+    isFocused?: () => boolean;
+  };
 
 export type TextInputStyle = TextStyle & {
   caretColor?: ColorValue;

@@ -18,7 +18,6 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef
 } from 'react';
 import type * as RN from 'react-native';
@@ -34,7 +33,7 @@ import useResponderEvents from '../../modules/useResponderEvents';
 import type { Nullable, PlatformMethods } from '../../types';
 import createElement from '../createElement';
 import StyleSheet from '../StyleSheet';
-import type { TextInputProps } from './types';
+import type { TextInputElement, TextInputNode, TextInputProps } from './types';
 
 /**
  * Maps React Native autoComplete values to their HTML equivalent.
@@ -48,41 +47,19 @@ const autoCompleteAliases: Partial<
   'birthdate-year': 'bday-year'
 };
 
-/**
- * Determines whether a 'selection' prop differs from a node's existing
- * selection state.
- */
 type Selection = {
   readonly start: number | null;
   readonly end?: number | null;
 };
 
-type TextInputElement = HTMLInputElement | HTMLTextAreaElement;
-
-type TextInputNode = TextInputElement &
-  PlatformMethods & {
-    clear?: () => void;
-    isFocused?: () => boolean;
-  };
-
-const isSelectionStale = (node: TextInputElement, selection: Selection) => {
-  const { selectionEnd, selectionStart } = node;
-  const { start, end } = selection;
-  return start !== selectionStart || end !== selectionEnd;
-};
-
-/**
- * Certain input types do no support 'selectSelectionRange' and will throw an
- * error.
- */
-const setSelection = (node: TextInputElement, selection: Selection) => {
-  if (isSelectionStale(node, selection)) {
-    const { start, end } = selection;
+function setSelection(node: TextInputElement, { start, end }: Selection) {
+  if (start !== node.selectionStart || end !== node.selectionEnd) {
+    // Some input types throw when setSelectionRange is called.
     try {
       node.setSelectionRange(start, end || start);
     } catch {}
   }
-};
+}
 
 const forwardPropsList = new Set([
   ...forwardedProps.defaultProps,
@@ -169,22 +146,18 @@ const TextInput = (
     textAlign
   } = props;
 
-  let submitBehavior: RN.SubmitBehavior;
-  if (props.submitBehavior != null) {
-    // For single line text inputs, `'newline'` is not a valid option
-    submitBehavior =
-      !multiline && props.submitBehavior === 'newline'
-        ? 'blurAndSubmit'
-        : props.submitBehavior;
-  } else {
-    submitBehavior = multiline ? 'newline' : 'blurAndSubmit';
+  let submitBehavior =
+    props.submitBehavior ?? (multiline ? 'newline' : 'blurAndSubmit');
+
+  // For single line text inputs, `'newline'` is not a valid option
+  if (!multiline && submitBehavior === 'newline') {
+    submitBehavior = 'blurAndSubmit';
   }
 
   let type;
-  let _inputMode;
+  let resolvedInputMode = inputMode;
 
   if (inputMode != null) {
-    _inputMode = inputMode;
     type =
       inputMode === 'email' ||
       inputMode === 'search' ||
@@ -199,10 +172,10 @@ const TextInput = (
         break;
       case 'number-pad':
       case 'numeric':
-        _inputMode = 'numeric';
+        resolvedInputMode = 'numeric';
         break;
       case 'decimal-pad':
-        _inputMode = 'decimal';
+        resolvedInputMode = 'decimal';
         break;
       case 'phone-pad':
         type = 'tel';
@@ -266,23 +239,17 @@ const TextInput = (
     [multiline, onContentSizeChange]
   );
 
-  const imperativeRef = useMemo(
-    () => (hostNode: TextInputNode | null) => {
+  const imperativeRef = useCallback(
+    (hostNode: TextInputNode | null) => {
       // TextInput needs to add more methods to the hostNode in addition to those
       // added by `setPlatformMethods`. This is temporarily until an API like
       // `TextInput.clear(hostRef)` is added to React Native.
       if (hostNode != null) {
-        hostNode.clear = function () {
-          if (hostNode != null) {
-            hostNode.value = '';
-          }
+        hostNode.clear = () => {
+          hostNode.value = '';
         };
-        hostNode.isFocused = function () {
-          return (
-            hostNode != null &&
-            TextInputState.currentlyFocusedField() === hostNode
-          );
-        };
+        hostNode.isFocused = () =>
+          TextInputState.currentlyFocusedField() === hostNode;
         handleContentSizeChange(hostNode);
       }
     },
@@ -301,13 +268,10 @@ const TextInput = (
     const hostNode = e.target;
     const text = hostNode.value;
     e.nativeEvent.text = text;
+
     handleContentSizeChange(hostNode);
-    if (onChange) {
-      onChange(e);
-    }
-    if (onChangeText) {
-      onChangeText(text);
-    }
+    onChange?.(e);
+    onChangeText?.(text);
   }
 
   function handleFocus(e: FocusEvent<TextInputElement> & NativeTextEvent) {
@@ -344,30 +308,28 @@ const TextInput = (
     const nativeEvent = e.nativeEvent;
     const isComposing = isEventComposing(nativeEvent);
 
-    if (onKeyPress) {
-      onKeyPress(e);
-    }
+    onKeyPress?.(e);
 
     if (
-      e.key === 'Enter' &&
+      e.key !== 'Enter' ||
       // Do not call submit if composition is occurring.
-      !isComposing &&
-      !e.isDefaultPrevented()
+      isComposing ||
+      e.isDefaultPrevented() ||
+      submitBehavior === 'newline'
     ) {
-      if (submitBehavior === 'newline') {
-        return;
-      }
-      if (multiline || onSubmitEditing) {
-        // prevent "Enter" from inserting a newline or submitting a form
-        e.preventDefault();
-      }
-      if (onSubmitEditing) {
-        nativeEvent.text = e.target.value;
-        onSubmitEditing(e);
-      }
-      if (submitBehavior === 'blurAndSubmit' && hostNode != null) {
-        setTimeout(() => hostNode.blur(), 0);
-      }
+      return;
+    }
+
+    if (multiline || onSubmitEditing) {
+      // Prevent Enter from inserting a newline or submitting a form.
+      e.preventDefault();
+    }
+    if (onSubmitEditing) {
+      nativeEvent.text = hostNode.value;
+      onSubmitEditing(e);
+    }
+    if (submitBehavior === 'blurAndSubmit' && hostNode != null) {
+      setTimeout(() => hostNode.blur(), 0);
     }
   }
 
@@ -436,7 +398,7 @@ const TextInput = (
   // 'auto' by default allows browsers to infer writing direction
   supportedProps.dir = dir !== undefined ? dir : 'auto';
   supportedProps.enterKeyHint = enterKeyHint || returnKeyType;
-  supportedProps.inputMode = _inputMode;
+  supportedProps.inputMode = resolvedInputMode;
   supportedProps.onBlur = handleBlur;
   supportedProps.onChange = handleChange;
   supportedProps.onFocus = handleFocus;
@@ -466,11 +428,7 @@ const TextInput = (
   const componentDirection = props.dir || langDirection;
   const writingDirection = componentDirection || contextDirection;
 
-  const element = createElement(component, supportedProps, {
-    writingDirection
-  });
-
-  return element;
+  return createElement(component, supportedProps, { writingDirection });
 };
 
 TextInput.displayName = 'TextInput';

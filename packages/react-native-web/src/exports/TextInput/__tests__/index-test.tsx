@@ -11,14 +11,8 @@ import { type ComponentProps, createRef } from 'react';
 import { assert, describe, expect, test, vi } from 'vitest';
 
 import TextInput from '..';
-import type { PlatformMethods } from '../../../types';
 import View from '../../View';
-
-type TextInputNode = HTMLElement &
-  PlatformMethods & {
-    clear?: () => void;
-    isFocused?: () => boolean;
-  };
+import type { TextInputNode } from '../types';
 
 function findInput(container: HTMLElement) {
   return container.querySelector('input') as HTMLInputElement;
@@ -28,58 +22,19 @@ function findTextArea(container: HTMLElement) {
   return container.querySelector('textarea') as HTMLTextAreaElement;
 }
 
-function createEvent(type: string, data: Record<string, unknown> = {}) {
-  const event = new CustomEvent(type, { bubbles: true, cancelable: true });
-  if (data != null) {
-    Object.keys(data).forEach((key) => {
-      const value = data[key];
-      if (key === 'timeStamp' && !value) {
-        return;
-      }
-      Object.defineProperty(event, key, { value });
-    });
+function keydown({
+  preventDefault,
+  ...init
+}: KeyboardEventInit & { preventDefault?: () => void }) {
+  const event = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    ...init
+  });
+  if (preventDefault != null) {
+    event.preventDefault = preventDefault;
   }
   return event;
-}
-
-type KeyboardEventPayload = {
-  altKey?: boolean;
-  ctrlKey?: boolean;
-  isComposing?: boolean;
-  key?: string;
-  keyCode?: number;
-  metaKey?: boolean;
-  preventDefault?: () => void;
-  shiftKey?: boolean;
-};
-
-function createKeyboardEvent(
-  type: string,
-  {
-    altKey = false,
-    ctrlKey = false,
-    isComposing = false,
-    key = '',
-    keyCode = 0,
-    metaKey = false,
-    preventDefault = () => {},
-    shiftKey = false
-  }: KeyboardEventPayload = {}
-) {
-  return createEvent(type, {
-    altKey,
-    ctrlKey,
-    isComposing,
-    key,
-    keyCode,
-    metaKey,
-    preventDefault,
-    shiftKey
-  });
-}
-
-function keydown(payload: KeyboardEventPayload) {
-  return createKeyboardEvent('keydown', payload);
 }
 
 describe('components/TextInput', () => {
@@ -201,102 +156,45 @@ describe('components/TextInput', () => {
   });
 
   describe('prop "inputMode"', () => {
-    test('value "decimal"', () => {
-      const { container } = render(<TextInput inputMode="decimal" />);
-      const input = findInput(container);
-      expect(input.inputMode).toEqual('decimal');
-    });
+    test.for(['email', 'search', 'tel', 'url'] as const)(
+      'value "%s"',
+      (inputMode) => {
+        const { container } = render(<TextInput inputMode={inputMode} />);
+        const input = findInput(container);
+        expect(input.inputMode).toBe(inputMode);
+        expect(input.type).toBe(inputMode);
+      }
+    );
 
-    test('value "email"', () => {
-      const { container } = render(<TextInput inputMode="email" />);
-      const input = findInput(container);
-      expect(input.inputMode).toEqual('email');
-      expect(input.type).toEqual('email');
-    });
-
-    test('default value', () => {
-      const { container } = render(<TextInput inputMode="none" />);
-      const input = findInput(container);
-      expect(input.inputMode).toEqual('none');
-      expect(input.type).toEqual('text');
-    });
-
-    test('value "numeric"', () => {
-      const { container } = render(<TextInput inputMode="numeric" />);
-      const input = findInput(container);
-      expect(input.inputMode).toEqual('numeric');
-    });
-
-    test('value "search"', () => {
-      const { container } = render(<TextInput inputMode="search" />);
-      const input = findInput(container);
-      expect(input.inputMode).toEqual('search');
-      expect(input.type).toEqual('search');
-    });
-
-    test('value "tel"', () => {
-      const { container } = render(<TextInput inputMode="tel" />);
-      const input = findInput(container);
-      expect(input.inputMode).toEqual('tel');
-      expect(input.type).toEqual('tel');
-    });
-
-    test('value "text"', () => {
-      const { container } = render(<TextInput inputMode="text" />);
-      const input = findInput(container);
-      expect(input.inputMode).toEqual('text');
-      expect(input.type).toEqual('text');
-    });
-
-    test('value "url"', () => {
-      const { container } = render(<TextInput inputMode="url" />);
-      const input = findInput(container);
-      expect(input.inputMode).toEqual('url');
-      expect(input.type).toEqual('url');
-    });
+    test.for(['decimal', 'none', 'numeric', 'text'] as const)(
+      'value "%s"',
+      (inputMode) => {
+        const { container } = render(<TextInput inputMode={inputMode} />);
+        const input = findInput(container);
+        expect(input.inputMode).toBe(inputMode);
+        expect(input.type).toBe('text');
+      }
+    );
   });
 
   describe('prop "keyboardType"', () => {
-    test('default value', () => {
-      const { container } = render(<TextInput keyboardType="default" />);
-      const input = findInput(container);
-      expect(input.type).toEqual('text');
+    test.for([
+      ['default', 'text'],
+      ['email-address', 'email'],
+      ['phone-pad', 'tel'],
+      ['url', 'url']
+    ] as const)('value "%s"', ([keyboardType, type]) => {
+      const { container } = render(<TextInput keyboardType={keyboardType} />);
+      expect(findInput(container).type).toBe(type);
     });
 
-    test('value "email-address"', () => {
-      const { container } = render(<TextInput keyboardType="email-address" />);
-      const input = findInput(container);
-      expect(input.type).toEqual('email');
-    });
-
-    test('value "decimal-pad"', () => {
-      const { container } = render(<TextInput keyboardType="decimal-pad" />);
-      const input = findInput(container);
-      expect(input.inputMode).toEqual('decimal');
-    });
-
-    test('value "number-pad"', () => {
-      const { container } = render(<TextInput keyboardType="number-pad" />);
-      const input = findInput(container);
-      expect(input.inputMode).toEqual('numeric');
-    });
-
-    test('value "numeric"', () => {
-      const { container } = render(<TextInput keyboardType="numeric" />);
-      const input = findInput(container);
-      expect(input.inputMode).toEqual('numeric');
-    });
-
-    test('value "phone-pad"', () => {
-      const { container } = render(<TextInput keyboardType="phone-pad" />);
-      const input = findInput(container);
-      expect(input.type).toEqual('tel');
-    });
-
-    test('value "url"', () => {
-      const { container } = render(<TextInput keyboardType="url" />);
-      const input = findInput(container);
-      expect(input.type).toEqual('url');
+    test.for([
+      ['decimal-pad', 'decimal'],
+      ['number-pad', 'numeric'],
+      ['numeric', 'numeric']
+    ] as const)('value "%s"', ([keyboardType, inputMode]) => {
+      const { container } = render(<TextInput keyboardType={keyboardType} />);
+      expect(findInput(container).inputMode).toBe(inputMode);
     });
   });
 
@@ -314,13 +212,13 @@ describe('components/TextInput', () => {
     test('value "false"', () => {
       const { container } = render(<TextInput />);
       const input = findInput(container);
-      expect(input).toBeDefined();
+      expect(input).not.toBeNull();
     });
 
     test('value "true"', () => {
       const { container } = render(<TextInput multiline />);
       const textarea = findTextArea(container);
-      expect(textarea).toBeDefined();
+      expect(textarea).not.toBeNull();
     });
   });
 
@@ -329,7 +227,7 @@ describe('components/TextInput', () => {
       const { container } = render(<TextInput numberOfLines={2} />);
       const input = findInput(container);
       const textarea = findTextArea(container);
-      expect(input).toBeDefined();
+      expect(input).not.toBeNull();
       expect(textarea).toBeNull();
     });
 
@@ -396,152 +294,29 @@ describe('components/TextInput', () => {
   });
 
   describe('prop "onKeyPress"', () => {
-    test('arrow key', () => {
-      const onKeyPress = vi.fn((e) => {
-        e.persist();
-      });
-      const { container } = render(<TextInput onKeyPress={onKeyPress} />);
-      const input = findInput(container);
-      input.dispatchEvent(keydown({ key: 'ArrowLeft' }));
-      expect(onKeyPress).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          nativeEvent: expect.objectContaining({
-            altKey: false,
-            ctrlKey: false,
-            key: 'ArrowLeft',
-            metaKey: false,
-            shiftKey: false,
-            target: expect.anything()
-          })
-        })
-      );
-    });
+    test.for(['ArrowLeft', 'Backspace', 'Enter', 'Escape', ' ', 'Tab', 'a'])(
+      'key "%s"',
+      (key) => {
+        const onKeyPress = vi.fn((e) => e.persist());
+        const { container } = render(<TextInput onKeyPress={onKeyPress} />);
 
-    test('backspace key', () => {
-      const onKeyPress = vi.fn((e) => {
-        e.persist();
-      });
-      const { container } = render(<TextInput onKeyPress={onKeyPress} />);
-      const input = findInput(container);
-      input.dispatchEvent(keydown({ key: 'Backspace' }));
-      expect(onKeyPress).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          nativeEvent: expect.objectContaining({
-            altKey: false,
-            ctrlKey: false,
-            key: 'Backspace',
-            metaKey: false,
-            shiftKey: false,
-            target: expect.anything()
-          })
-        })
-      );
-    });
+        const input = findInput(container);
+        input.dispatchEvent(keydown({ key }));
 
-    test('enter key', () => {
-      const onKeyPress = vi.fn((e) => {
-        e.persist();
-      });
-      const { container } = render(<TextInput onKeyPress={onKeyPress} />);
-      const input = findInput(container);
-      input.dispatchEvent(keydown({ key: 'Enter' }));
-      expect(onKeyPress).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          nativeEvent: expect.objectContaining({
-            altKey: false,
-            ctrlKey: false,
-            key: 'Enter',
-            metaKey: false,
-            shiftKey: false,
-            target: expect.anything()
+        expect(onKeyPress).toHaveBeenCalledExactlyOnceWith(
+          expect.objectContaining({
+            nativeEvent: expect.objectContaining({
+              altKey: false,
+              ctrlKey: false,
+              key,
+              metaKey: false,
+              shiftKey: false,
+              target: input
+            })
           })
-        })
-      );
-    });
-
-    test('escape key', () => {
-      const onKeyPress = vi.fn((e) => {
-        e.persist();
-      });
-      const { container } = render(<TextInput onKeyPress={onKeyPress} />);
-      const input = findInput(container);
-      input.dispatchEvent(keydown({ key: 'Escape' }));
-      expect(onKeyPress).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          nativeEvent: expect.objectContaining({
-            altKey: false,
-            ctrlKey: false,
-            key: 'Escape',
-            metaKey: false,
-            shiftKey: false,
-            target: expect.anything()
-          })
-        })
-      );
-    });
-
-    test('space key', () => {
-      const onKeyPress = vi.fn((e) => {
-        e.persist();
-      });
-      const { container } = render(<TextInput onKeyPress={onKeyPress} />);
-      const input = findInput(container);
-      input.dispatchEvent(keydown({ key: ' ' }));
-      expect(onKeyPress).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          nativeEvent: expect.objectContaining({
-            altKey: false,
-            ctrlKey: false,
-            key: ' ',
-            metaKey: false,
-            shiftKey: false,
-            target: expect.anything()
-          })
-        })
-      );
-    });
-
-    test('tab key', () => {
-      const onKeyPress = vi.fn((e) => {
-        e.persist();
-      });
-      const { container } = render(<TextInput onKeyPress={onKeyPress} />);
-      const input = findInput(container);
-      input.dispatchEvent(keydown({ key: 'Tab' }));
-      expect(onKeyPress).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          nativeEvent: expect.objectContaining({
-            altKey: false,
-            ctrlKey: false,
-            key: 'Tab',
-            metaKey: false,
-            shiftKey: false,
-            target: expect.anything()
-          })
-        })
-      );
-    });
-
-    test('text key', () => {
-      const onKeyPress = vi.fn((e) => {
-        e.persist();
-      });
-      const { container } = render(<TextInput onKeyPress={onKeyPress} />);
-      const input = findInput(container);
-      input.dispatchEvent(keydown({ key: 'a' }));
-      expect(onKeyPress).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({
-          nativeEvent: expect.objectContaining({
-            altKey: false,
-            ctrlKey: false,
-            key: 'a',
-            metaKey: false,
-            shiftKey: false,
-            target: expect.anything()
-          })
-        })
-      );
-    });
+        );
+      }
+    );
 
     test('modifier keys are included', () => {
       const onKeyPress = vi.fn((e) => {
@@ -622,18 +397,29 @@ describe('components/TextInput', () => {
 
   describe('prop "onSubmitEditing"', () => {
     test('single-line input', () => {
-      const onSubmitEditing = vi.fn(
-        (e: { nativeEvent: { target?: unknown; text: string } }) => {
-          expect(e.nativeEvent.target).toBeDefined();
-          expect(e.nativeEvent.text).toBe('12345');
-        }
-      );
+      const onSubmitEditing = vi.fn();
       const { container } = render(
         <TextInput defaultValue="12345" onSubmitEditing={onSubmitEditing} />
       );
       const input = findInput(container);
       input.dispatchEvent(keydown({ key: 'Enter' }));
-      expect(onSubmitEditing).toHaveBeenCalledOnce();
+      expect(onSubmitEditing).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          nativeEvent: expect.objectContaining({ target: input, text: '12345' })
+        })
+      );
+    });
+
+    test('is not called when "onKeyPress" prevents the default action', () => {
+      const onSubmitEditing = vi.fn();
+      const { container } = render(
+        <TextInput
+          onKeyPress={(e) => e.preventDefault()}
+          onSubmitEditing={onSubmitEditing}
+        />
+      );
+      findInput(container).dispatchEvent(keydown({ key: 'Enter' }));
+      expect(onSubmitEditing).not.toHaveBeenCalled();
     });
 
     test('single-line input while composing', () => {
@@ -898,14 +684,19 @@ describe('components/TextInput', () => {
   describe('imperative methods', () => {
     test('node.clear()', () => {
       const ref = createRef<TextInputNode>();
-      render(<TextInput ref={ref} />);
-      expect(ref.current?.clear).toBeTypeOf('function');
+      render(<TextInput defaultValue="12345" ref={ref} />);
+      ref.current?.clear?.();
+      expect(ref.current?.value).toBe('');
     });
 
     test('node.isFocused()', () => {
       const ref = createRef<TextInputNode>();
       render(<TextInput ref={ref} />);
-      expect(ref.current?.isFocused).toBeTypeOf('function');
+      expect(ref.current?.isFocused?.()).toBe(false);
+      ref.current?.focus();
+      expect(ref.current?.isFocused?.()).toBe(true);
+      ref.current?.blur();
+      expect(ref.current?.isFocused?.()).toBe(false);
     });
   });
 });
