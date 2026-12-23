@@ -504,6 +504,28 @@ describe('components/Text', () => {
       expect(event.nativeEvent.target).toBe(container.firstChild);
     });
 
+    test('stops observing when removed or unmounted', () => {
+      const { container, rerender, unmount } = render(<Text />);
+
+      const observation = expect.objectContaining({
+        target: container.firstChild
+      });
+
+      expect(observations).toEqual([]);
+
+      rerender(<Text onTextLayout={() => {}} />);
+      rerender(<Text onTextLayout={() => {}} />);
+      expect(observations).toEqual([observation]);
+
+      rerender(<Text />);
+      expect(observations).toEqual([]);
+
+      rerender(<Text onTextLayout={() => {}} />);
+      expect(observations).toEqual([observation]);
+      unmount();
+      expect(observations).toEqual([]);
+    });
+
     test('is not called on nested text', () => {
       const onTextLayout = vi.fn();
 

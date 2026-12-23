@@ -254,6 +254,7 @@ export default function useTextLayout(
     onTextLayout
   }));
 
+  const hasOnTextLayout = onTextLayout != null;
   const observationRef = useRef<Nullable<TextLayoutObservation>>(null);
 
   // Runs after each commit, since a new host node does not change any
@@ -280,9 +281,11 @@ export default function useTextLayout(
   });
 
   useLayoutEffect(() => {
-    return () => {
-      observationRef.current?.disconnect();
-      observationRef.current = null;
-    };
-  }, []);
+    if (hasOnTextLayout) {
+      return () => {
+        observationRef.current?.disconnect();
+        observationRef.current = null;
+      };
+    }
+  }, [hasOnTextLayout]);
 }

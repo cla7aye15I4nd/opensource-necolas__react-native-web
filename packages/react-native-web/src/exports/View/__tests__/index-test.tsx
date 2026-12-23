@@ -289,6 +289,26 @@ describe('components/View', () => {
       expect(resizeObserver.unobserve).toHaveBeenCalledWith(node);
       expect(resizeObserver.observe).toHaveBeenCalledWith(newNode);
     });
+
+    test('stops observing when removed or unmounted', () => {
+      const { container, rerender, unmount } = render(<View />);
+      const node = container.firstChild;
+
+      expect(resizeObserver.observe).not.toHaveBeenCalled();
+
+      rerender(<View onLayout={() => {}} />);
+      rerender(<View onLayout={() => {}} />);
+      expect(resizeObserver.observe).toHaveBeenCalledExactlyOnceWith(node);
+      expect(resizeObserver.unobserve).not.toHaveBeenCalled();
+
+      rerender(<View />);
+      expect(resizeObserver.unobserve).toHaveBeenCalledExactlyOnceWith(node);
+
+      rerender(<View onLayout={() => {}} />);
+      unmount();
+      expect(resizeObserver.observe).toHaveBeenCalledTimes(2);
+      expect(resizeObserver.unobserve).toHaveBeenCalledTimes(2);
+    });
   });
 
   test('prop "pointerEvents"', () => {

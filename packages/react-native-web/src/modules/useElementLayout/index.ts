@@ -52,6 +52,7 @@ export default function useElementLayout(
   ref: { readonly current: Nullable<LayoutHandlerNode> },
   onLayout: ((e: LayoutEvent) => void) | undefined
 ) {
+  const hasOnLayout = onLayout != null;
   const observedNodeRef = useRef<Nullable<LayoutHandlerNode>>(null);
 
   // Runs after each commit, since a new host node does not change any
@@ -77,13 +78,15 @@ export default function useElementLayout(
   });
 
   useLayoutEffect(() => {
-    return () => {
-      const observedNode = observedNodeRef.current;
+    if (hasOnLayout) {
+      return () => {
+        const observedNode = observedNodeRef.current;
 
-      if (observedNode != null) {
-        unobserveNode(observedNode);
-        observedNodeRef.current = null;
-      }
-    };
-  }, []);
+        if (observedNode != null) {
+          unobserveNode(observedNode);
+          observedNodeRef.current = null;
+        }
+      };
+    }
+  }, [hasOnLayout]);
 }
