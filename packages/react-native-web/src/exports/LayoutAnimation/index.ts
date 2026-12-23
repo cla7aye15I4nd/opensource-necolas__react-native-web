@@ -6,7 +6,6 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-import Platform from '../Platform';
 import UIManager from '../UIManager';
 
 type Type =
@@ -39,7 +38,7 @@ function configureNext(
   config: LayoutAnimationConfig,
   onAnimationDidEnd?: () => void
 ) {
-  if (!Platform.isTesting) {
+  if (process.env.NODE_ENV !== 'test') {
     UIManager.configureNextLayoutAnimation(
       config,
       onAnimationDidEnd ?? function () {},

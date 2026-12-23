@@ -8,7 +8,6 @@
 
 'use client';
 
-import Platform from '../Platform';
 import AnimatedImplementation from './AnimatedImplementation';
 import AnimatedMock from './AnimatedMock';
 import FlatList from './components/AnimatedFlatList';
@@ -18,7 +17,10 @@ import SectionList from './components/AnimatedSectionList';
 import Text from './components/AnimatedText';
 import View from './components/AnimatedView';
 
-const Animated = Platform.isTesting ? AnimatedMock : AnimatedImplementation;
+// TODO(0.23): export a namespace (`export * as default`), so that bundlers can
+// remove the unused members (lists, Image, ScrollView...). Breaking: read-only.
+const Animated =
+  process.env.NODE_ENV === 'test' ? AnimatedMock : AnimatedImplementation;
 
 export default {
   FlatList,
