@@ -25,38 +25,29 @@ import type { ResponderNode } from './utils';
 const emptyObject: ResponderConfig = {};
 let idCounter = 0;
 
+// Without one of these callbacks, the other responder props (e.g.
+// onResponderMove) are never called.
+const canBecomeResponder = (config: ResponderConfig) =>
+  config.onMoveShouldSetResponder != null ||
+  config.onMoveShouldSetResponderCapture != null ||
+  config.onScrollShouldSetResponder != null ||
+  config.onScrollShouldSetResponderCapture != null ||
+  config.onSelectionChangeShouldSetResponder != null ||
+  config.onSelectionChangeShouldSetResponderCapture != null ||
+  config.onStartShouldSetResponder != null ||
+  config.onStartShouldSetResponderCapture != null;
+
 export default function useResponderEvents(
   hostRef: { readonly current: Nullable<ResponderNode> },
   config: ResponderConfig = emptyObject
 ) {
   const idRef = useRef<number | null>(null);
-
-  const {
-    onMoveShouldSetResponder,
-    onMoveShouldSetResponderCapture,
-    onScrollShouldSetResponder,
-    onScrollShouldSetResponderCapture,
-    onSelectionChangeShouldSetResponder,
-    onSelectionChangeShouldSetResponderCapture,
-    onStartShouldSetResponder,
-    onStartShouldSetResponderCapture
-  } = config;
-
-  const requiresResponderSystem =
-    onMoveShouldSetResponder != null ||
-    onMoveShouldSetResponderCapture != null ||
-    onScrollShouldSetResponder != null ||
-    onScrollShouldSetResponderCapture != null ||
-    onSelectionChangeShouldSetResponder != null ||
-    onSelectionChangeShouldSetResponderCapture != null ||
-    onStartShouldSetResponder != null ||
-    onStartShouldSetResponderCapture != null;
-
-  const responderConfig = requiresResponderSystem ? config : null;
+  const responderConfig = canBecomeResponder(config) ? config : null;
 
   // Track pointer starts even if a move handler is added mid-gesture.
   useEffect(() => {
     ResponderSystem.attachListeners();
+
     return () => {
       if (idRef.current != null) {
         ResponderSystem.removeNode(idRef.current);
@@ -69,8 +60,15 @@ export default function useResponderEvents(
   useEffect(() => {
     if (responderConfig != null) {
       idRef.current ??= idCounter++;
-      ResponderSystem.addNode(idRef.current, hostRef.current, responderConfig);
-    } else if (idRef.current != null) {
+
+      return ResponderSystem.addNode(
+        idRef.current,
+        hostRef.current,
+        responderConfig
+      );
+    }
+
+    if (idRef.current != null) {
       ResponderSystem.removeNode(idRef.current);
       idRef.current = null;
     }
