@@ -60,15 +60,8 @@ export default function useResponderEvents(
   useEffect(() => {
     if (responderConfig != null) {
       idRef.current ??= idCounter++;
-
-      return ResponderSystem.addNode(
-        idRef.current,
-        hostRef.current,
-        responderConfig
-      );
-    }
-
-    if (idRef.current != null) {
+      ResponderSystem.addNode(idRef.current, hostRef.current, responderConfig);
+    } else if (idRef.current != null) {
       ResponderSystem.removeNode(idRef.current);
       idRef.current = null;
     }
